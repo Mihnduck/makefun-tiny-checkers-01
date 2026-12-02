@@ -21,7 +21,7 @@ def ev(m,k,o,p):
   while x:
    y=x&-x;s=y.bit_length()-1;x^=y
    r=s>>2;f=((s&3)<<1)|(r&1)
-   v+=g*(100+5*r+8*(r<1)if w==0 else 275+int('00366300'[f]))
+   v+=g*(100+5*r+8*(r<1)if w==0 else 175+int('00366300'[f]))
  n=(m|k|o|p).bit_count()
  return v+v*(24-n)//64
 def cj(m,k,o,p,s,g,pa,ca,ac):
