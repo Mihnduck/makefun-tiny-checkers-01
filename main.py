@@ -1,5 +1,6 @@
 import os,json,http.client as H
 R=range
+C=(0,0,3,6,6,3,0,0)
 N=[[-1]*32 for _ in R(4)]
 for s in R(32):
  r,f=s>>2,((s&3)<<1)|(s>>2&1);e=f%2
@@ -13,7 +14,7 @@ V=[int(f'{i:08b}'[::-1],2) for i in R(256)]
 def T(x):return V[x&255]<<24|V[x>>8&255]<<16|V[x>>16&255]<<8|V[x>>24]
 TT={}
 ND=0
-BU=12000
+BU=8000
 A=Exception
 def ev(m,k,o,p):
  v=4
@@ -21,7 +22,7 @@ def ev(m,k,o,p):
   while x:
    y=x&-x;s=y.bit_length()-1;x^=y
    r=s>>2;f=((s&3)<<1)|(r&1)
-   v+=g*(100+5*r+8*(r<1)if w==0 else 175+int('00366300'[f]))
+   v+=g*(100+5*r+r*r//2+8*(r<1)+C[f]if w==0 else 175+C[f])
  n=(m|k|o|p).bit_count()
  return v+v*(24-n)//64
 def cj(m,k,o,p,s,g,pa,ca,ac):
@@ -113,8 +114,8 @@ def rt(m,k,o,p,q):
  if len(mv)==1:return mv
  global ND
  ND=0
- od=mv[:]
- for d in R(1,15):
+ od=mv
+ for d in R(1,13):
   try:
    sc=[]
    for v in od:
