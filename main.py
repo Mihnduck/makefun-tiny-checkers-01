@@ -19,8 +19,7 @@ BU=12000
 A=Exception
 def ev(m,k,o,p,t):
  v=4
- A=MT if t==0 else M1
- B=KT if t==0 else K1
+ A,B=(MT,KT)if t==0 else(M1,K1)
  for x,T,g in((m,A,1),(k,B,1),(o,A,-1),(p,B,-1)):
   while x:
    y=x&-x;s=y.bit_length()-1;x^=y
