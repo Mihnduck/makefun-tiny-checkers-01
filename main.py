@@ -11,16 +11,20 @@ for s in R(32):
   if f<7:N[3][s]=s-4+e
 MT=[100+5*(s>>2)+8*(s<4)for s in R(32)]
 KT=[175+int('00366300'[((s&3)<<1)|((s>>2)&1)])for s in R(32)]
+M1=MT[::-1]
+K1=KT[::-1]
 TT={}
 ND=0
 BU=12000
 A=Exception
 def ev(m,k,o,p,t):
  v=4
- for x,T,g in((m,MT,1),(k,KT,1),(o,MT,-1),(p,KT,-1)):
+ A=MT if t==0 else M1
+ B=KT if t==0 else K1
+ for x,T,g in((m,A,1),(k,B,1),(o,A,-1),(p,B,-1)):
   while x:
    y=x&-x;s=y.bit_length()-1;x^=y
-   v+=g*T[s if t==0 else 31-s]
+   v+=g*T[s]
  n=(m|k|o|p).bit_count()
  return v+v*(24-n)//64
 def cj(m,k,o,p,s,g,pa,ca,ac,t):
