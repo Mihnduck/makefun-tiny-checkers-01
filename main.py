@@ -9,97 +9,96 @@ for s in R(32):
  if r:
   if f:N[2][s]=s-5+e
   if f<7:N[3][s]=s-4+e
-V=[int(f'{i:08b}'[::-1],2) for i in R(256)]
-def T(x):return V[x&255]<<24|V[x>>8&255]<<16|V[x>>16&255]<<8|V[x>>24]
+MT=[100+5*(s>>2)+8*(s<4)for s in R(32)]
+KT=[175+int('00366300'[((s&3)<<1)|((s>>2)&1)])for s in R(32)]
 TT={}
 ND=0
-BU=12000
+BU=18000
 A=Exception
-def ev(m,k,o,p):
+def ev(m,k,o,p,t):
  v=4
- for x,g,w in((m,1,0),(k,1,1),(o,-1,0),(p,-1,1)):
+ for x,T,g in((m,MT,1),(k,KT,1),(o,MT,-1),(p,KT,-1)):
   while x:
    y=x&-x;s=y.bit_length()-1;x^=y
-   r=s>>2;f=((s&3)<<1)|(r&1)
-   v+=g*(100+5*r+8*(r<1)if w==0 else 175+int('00366300'[f]))
+   v+=g*T[s if t==0 else 31-s]
  n=(m|k|o|p).bit_count()
  return v+v*(24-n)//64
-def cj(m,k,o,p,s,g,pa,ca,ac):
+def cj(m,k,o,p,s,g,pa,ca,ac,t):
  f=0
- for d in R(4)if g else R(2):
+ for d in R(4)if g else R(2*t,2+2*t):
   q=N[d][s]
   if q>=0 and(o|p)>>q&1:
-   t=N[d][q]
-   if t>=0 and not(m|k|o|p)>>t&1:
+   u=N[d][q]
+   if u>=0 and not(m|k|o|p)>>u&1:
     f=1
     o2,p2=o&~(1<<q),p&~(1<<q)
-    if not g and t>=28:ac.append((pa+(t,),ca+(q,),1))
-    else:cj(m,k,o2,p2,t,g,pa+(t,),ca+(q,),ac)
+    if not g and u//4==7-7*t:ac.append((pa+(u,),ca+(q,),1))
+    else:cj(m,k,o2,p2,u,g,pa+(u,),ca+(q,),ac,t)
  if not f and ca:ac.append((pa,ca,0))
-def gn(m,k,o,p):
+def gn(m,k,o,p,t):
  oc=m|k|o|p
  ac=[]
  for x,g in((m,0),(k,1)):
   y=x
   while y:
    b=y&-y;s=b.bit_length()-1;y^=b
-   cj(m,k,o,p,s,g,(s,),(),ac)
+   cj(m,k,o,p,s,g,(s,),(),ac,t)
  if ac:return ac,ac
  mv=[]
  for x,g in((m,0),(k,1)):
   y=x
   while y:
    b=y&-y;s=b.bit_length()-1;y^=b
-   for d in R(4)if g else R(2):
-    t=N[d][s]
-    if t>=0 and not oc>>t&1:mv.append(((s,t),(),1 if not g and t>=28 else 0))
+   for d in R(4)if g else R(2*t,2+2*t):
+    u=N[d][s]
+    if u>=0 and not oc>>u&1:mv.append(((s,u),(),1 if not g and u//4==7-7*t else 0))
  return[],mv
-def ap(m,k,o,p,v):
+def ap(m,k,o,p,v,t):
  pa,ca,cr=v;s=pa[0];e=pa[-1];g=k>>s&1
  if g:k&=~(1<<s)
  else:m&=~(1<<s)
  for c in ca:o&=~(1<<c);p&=~(1<<c)
  if g or cr:k|=1<<e
  else:m|=1<<e
- return T(o),T(p),T(m),T(k)
-def Q(m,k,o,p,a,b,q,pl,n):
+ return o,p,m,k,1-t
+def Q(m,k,o,p,t,a,b,q,pl,n):
  global ND
  ND+=1
  if ND>BU:raise A
  if q>=40:return 0
- cp,mv=gn(m,k,o,p)
+ cp,mv=gn(m,k,o,p,t)
  if not mv:return -9999+pl
- st=ev(m,k,o,p)
+ st=ev(m,k,o,p,t)
  if st>=b:return b
  if st>a:a=st
  if n<=0 or not cp:return a
  cp.sort(key=lambda v:(-len(v[1]),v[2]))
  for v in cp:
-  w=-Q(*ap(m,k,o,p,v),-b,-a,0,pl+1,n-1)
+  w=-Q(*ap(m,k,o,p,v,t),-b,-a,0,pl+1,n-1)
   if w>a:a=w
   if a>=b:break
  return a
-def S(m,k,o,p,d,a,b,q,pl):
+def S(m,k,o,p,t,d,a,b,q,pl):
  global ND
  ND+=1
  if ND>BU:raise A
  if q>=40:return 0
- y=(m,k,o,p,q)
+ y=(m,k,o,p,q,t)
  e=TT.get(y)
  if e and e[0]>=d:
   if e[1]==0:return e[2]
   if e[1]==1:a=max(a,e[2])
   elif e[1]==2:b=min(b,e[2])
   if a>=b:return e[2]
- cp,mv=gn(m,k,o,p)
+ cp,mv=gn(m,k,o,p,t)
  if not mv:return -9999+pl
  if d<=0:
-  if not cp:return ev(m,k,o,p)
-  return Q(m,k,o,p,a,b,q,pl,14)
+  if not cp:return ev(m,k,o,p,t)
+  return Q(m,k,o,p,t,a,b,q,pl,14)
  a0=a;bs=-10**9;bv=None
  mv.sort(key=lambda v:(e and v==e[3],len(v[1]),v[2]),reverse=True)
  for v in mv:
-  w=-S(*ap(m,k,o,p,v),d-1,-b,-a,0 if len(v[1])else q+1,pl+1)
+  w=-S(*ap(m,k,o,p,v,t),d-1,-b,-a,0 if len(v[1])else q+1,pl+1)
   if w>bs:bs=w;bv=v
   if bs>a:a=bs
   if a>=b:break
@@ -107,8 +106,8 @@ def S(m,k,o,p,d,a,b,q,pl):
   if len(TT)>250000:TT.clear()
   TT[y]=(d,0 if a0<bs<b else 1 if bs>=b else 2,bs,bv)
  return bs
-def rt(m,k,o,p,q):
- cp,mv=gn(m,k,o,p)
+def rt(m,k,o,p,q,t):
+ cp,mv=gn(m,k,o,p,t)
  if not mv:return[]
  if len(mv)==1:return mv
  global ND
@@ -118,9 +117,9 @@ def rt(m,k,o,p,q):
   try:
    sc=[]
    for v in od:
-    w=-S(*ap(m,k,o,p,v),d-1,-10**9,10**9,0 if len(v[1])else q+1,1)
+    w=-S(*ap(m,k,o,p,v,t),d-1,-10**9,10**9,0 if len(v[1])else q+1,1)
     sc.append((w,v))
-   sc.sort(key=lambda t:-t[0])
+   sc.sort(key=lambda x:-x[0])
    od=[v for _,v in sc]
   except A:
    break
@@ -143,11 +142,11 @@ def main():
    for i,ch in enumerate(bd):
     if ch!='.':L['bBwW'.index(ch)]|=1<<i
    bm,bk,wm,wk=L
-   if sd=='b':m,k,o,pp,cl=bm,bk,wm,wk,0
-   else:m,k,o,pp,cl=T(wm),T(wk),T(bm),T(bk),1
+   if sd=='b':m,k,o,pp,t=bm,bk,wm,wk,0
+   else:m,k,o,pp,t=wm,wk,bm,bk,1
    ok=0;rs=0
-   for v in rt(m,k,o,pp,q):
-    s=''.join(nm(31-x if cl else x)for x in v[0])
+   for v in rt(m,k,o,pp,q,t):
+    s=''.join(nm(x)for x in v[0])
     try:g=ps('/move',{'game':g['game'],'move':s});ok=1;break
     except ValueError:pass
     except Exception:
