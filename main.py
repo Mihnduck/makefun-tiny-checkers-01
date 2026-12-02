@@ -13,7 +13,7 @@ MT=[100+5*(s>>2)+8*(s<4)for s in R(32)]
 KT=[175+int('00366300'[((s&3)<<1)|((s>>2)&1)])for s in R(32)]
 TT={}
 ND=0
-BU=18000
+BU=12000
 A=Exception
 def ev(m,k,o,p,t):
  v=4
