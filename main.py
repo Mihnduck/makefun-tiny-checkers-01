@@ -12,6 +12,7 @@ for s in R(32):
 V=[int(f'{i:08b}'[::-1],2) for i in R(256)]
 def T(x):return V[x&255]<<24|V[x>>8&255]<<16|V[x>>16&255]<<8|V[x>>24]
 TT={}
+KL=[0]*32
 ND=0
 BU=12000
 A=Exception
@@ -22,8 +23,7 @@ def ev(m,k,o,p):
    y=x&-x;s=y.bit_length()-1;x^=y
    r=s>>2;f=((s&3)<<1)|(r&1)
    v+=g*(100+5*r+8*(r<1)if w==0 else 175+int('00366300'[f]))
- n=(m|k|o|p).bit_count()
- return v+v*(24-n)//64
+ return v
 def cj(m,k,o,p,s,g,pa,ca,ac):
  f=0
  for d in R(4)if g else R(2):
@@ -97,12 +97,13 @@ def S(m,k,o,p,d,a,b,q,pl):
   if not cp:return ev(m,k,o,p)
   return Q(m,k,o,p,a,b,q,pl,14)
  a0=a;bs=-10**9;bv=None
- mv.sort(key=lambda v:(e and v==e[3],len(v[1]),v[2]),reverse=True)
- for v in mv:
-  w=-S(*ap(m,k,o,p,v),d-1,-b,-a,0 if len(v[1])else q+1,pl+1)
+ mv.sort(key=lambda v:(e and v==e[3],v==KL[pl],len(v[1]),v[2]),reverse=True)
+ for i,v in enumerate(mv):
+  w=-S(*ap(m,k,o,p,v),d-1,-a-1 if i else -b,-a,0 if len(v[1])else q+1,pl+1)
+  if i and a<w<b:w=-S(*ap(m,k,o,p,v),d-1,-b,-a,0 if len(v[1])else q+1,pl+1)
   if w>bs:bs=w;bv=v
   if bs>a:a=bs
-  if a>=b:break
+  if a>=b:KL[pl]=bv;break
  if abs(bs)<9000:
   if len(TT)>250000:TT.clear()
   TT[y]=(d,0 if a0<bs<b else 1 if bs>=b else 2,bs,bv)
@@ -116,12 +117,7 @@ def rt(m,k,o,p,q):
  od=mv[:]
  for d in R(1,15):
   try:
-   sc=[]
-   for v in od:
-    w=-S(*ap(m,k,o,p,v),d-1,-10**9,10**9,0 if len(v[1])else q+1,1)
-    sc.append((w,v))
-   sc.sort(key=lambda t:-t[0])
-   od=[v for _,v in sc]
+   od=[v for _,v in sorted(((-S(*ap(m,k,o,p,v),d-1,-10**9,10**9,0 if len(v[1])else q+1,1),v)for v in od))]
   except A:
    break
  return od
@@ -161,4 +157,4 @@ def main():
      try:g=ps('/move',{'game':g['game'],'move':s});ok=1;break
      except Exception:pass
    if not ok:g=ps('/resign',{'game':g['game']})
-if __name__=='__main__':main()
+main()
